@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ArtLink — Conecta músicos con el mundo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0f;
+  --bg2: #111118;
+  --bg3: #18181f;
+  --card: #1e1e28;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --gold: #e8b86d;
+  --gold2: #f5d08a;
+  --purple: #7c5cbf;
+  --purple2: #a07de0;
+  --teal: #3ecfb2;
+  --text: #f0eef9;
+  --text2: #9896a8;
+  --text3: #5e5d70;
+  --red: #e85d5d;
+  --green: #4cde8a;
+  --radius: 14px;
+  --font-display: 'Syne', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ─── NAV ─── */
+nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 28px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(10,10,15,0.95);
+  backdrop-filter: blur(12px);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.logo {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: var(--text);
+}
+.logo span { color: var(--gold); }
+.nav-tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--bg3);
+  border-radius: 10px;
+  padding: 4px;
+  border: 1px solid var(--border);
+}
+.nav-tab {
+  padding: 7px 18px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text2);
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+  background: none;
+  font-family: var(--font-body);
+}
+.nav-tab.active {
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border2);
+}
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.avatar-nav {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--purple), var(--gold));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.btn-sm {
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  font-family: var(--font-body);
+  transition: all 0.2s;
+}
+.btn-ghost { background: none; color: var(--text2); border: 1px solid var(--border); }
+.btn-ghost:hover { color: var(--text); border-color: var(--border2); }
+.btn-gold { background: var(--gold); color: #1a1200; }
+.btn-gold:hover { background: var(--gold2); }
+
+/* ─── VIEWS ─── */
+.view { display: none; }
+.view.active { display: block; }
+
+/* ─── ARTISTAS LIST (Admin view) ─── */
+.page-header {
+  padding: 32px 28px 20px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+.page-title {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+.page-subtitle { font-size: 14px; color: var(--text2); margin-top: 4px; }
+
+.filters-bar {
+  padding: 0 28px 20px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.filter-chip {
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: none;
+  color: var(--text2);
+  font-family: var(--font-body);
+  transition: all 0.2s;
+}
+.filter-chip.active {
+  background: var(--gold);
+  color: #1a1200;
+  border-color: var(--gold);
+}
+.search-input {
+  flex: 1;
+  max-width: 220px;
+  padding: 7px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--bg3);
+  color: var(--text);
+  font-size: 13px;
+  font-family: var(--font-body);
+  outline: none;
+}
+.search-input::placeholder { color: var(--text3); }
+.search-input:focus { border-color: var(--border2); }
+
+.artists-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  padding: 0 28px 32px;
+}
+.artist-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  cursor: pointer;
+  transition: all 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+.artist-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--purple), var(--gold));
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.artist-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+.artist-card:hover::before { opacity: 1; }
+.artist-card-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.artist-avatar {
+  width: 46px; height: 46px;
+  border-radius: 12px;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.artist-name { font-family: var(--font-display); font-size: 16px; font-weight: 700; }
+.artist-city { font-size: 12px; color: var(--text2); margin-top: 2px; }
+.avail-badge {
+  margin-left: auto;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.avail-yes { background: rgba(76,222,138,0.12); color: var(--green); border: 1px solid rgba(76,222,138,0.2); }
+.avail-no  { background: rgba(232,93,93,0.1); color: var(--red); border: 1px solid rgba(232,93,93,0.15); }
+
+.instruments-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.inst-tag {
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  color: var(--text2);
+}
+.inst-tag.primary { border-color: var(--purple); color: var(--purple2); background: rgba(124,92,191,0.1); }
+
+.music-types {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.music-type {
+  font-size: 11px;
+  color: var(--text3);
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.music-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+  opacity: 0.6;
+}
+
+.card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.partitura-badge {
+  font-size: 11px;
+  color: var(--text3);
+  display: flex; align-items: center; gap: 4px;
+}
+.partitura-badge .dot { width: 5px; height: 5px; border-radius: 50%; }
+.travels-badge {
+  font-size: 11px;
+  font-weight: 500;
+  display: flex; align-items: center; gap: 4px;
+}
+
+/* ─── ARTISTA DETAIL ─── */
+#view-detail { padding: 28px; }
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text2);
+  cursor: pointer;
+  margin-bottom: 24px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  transition: all 0.2s;
+  background: none;
+  border: none;
+  font-family: var(--font-body);
+}
+.back-btn:hover { background: var(--bg3); color: var(--text); }
+
+.detail-hero {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 24px;
+  align-items: center;
+  margin-bottom: 20px;
+  position: relative;
+  overflow: hidden;
+}
+.detail-hero::after {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(124,92,191,0.15) 0%, transparent 70%);
+  pointer-events: none;
+}
+.detail-avatar {
+  width: 72px; height: 72px;
+  border-radius: 18px;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+}
+.detail-name { font-family: var(--font-display); font-size: 26px; font-weight: 800; letter-spacing: -0.5px; }
+.detail-city { color: var(--text2); font-size: 14px; margin-top: 4px; }
+.detail-stats {
+  display: flex;
+  gap: 20px;
+}
+.d-stat { text-align: center; }
+.d-stat-val { font-family: var(--font-display); font-size: 22px; font-weight: 700; color: var(--gold); }
+.d-stat-label { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.detail-section {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+.detail-section-title {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 16px;
+}
+.skill-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.skill-name { font-size: 14px; font-weight: 500; }
+.skill-bar-wrap { flex: 1; margin: 0 12px; height: 4px; background: var(--bg3); border-radius: 2px; }
+.skill-bar { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--purple), var(--gold)); }
+.skill-pct { font-size: 13px; font-weight: 600; color: var(--gold); min-width: 36px; text-align: right; }
+
+.agenda-list { display: flex; flex-direction: column; gap: 8px; }
+.agenda-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--bg3);
+  font-size: 13px;
+}
+.agenda-date { font-weight: 600; color: var(--text2); min-width: 40px; }
+.agenda-event { flex: 1; }
+.agenda-status { font-size: 11px; padding: 2px 8px; border-radius: 10px; }
+.s-booked { background: rgba(232,184,109,0.15); color: var(--gold); }
+.s-free   { background: rgba(76,222,138,0.12); color: var(--green); }
+
+/* ─── ARMAR COMBO ─── */
+#view-combo { padding: 28px; }
+.combo-layout {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 20px;
+}
+.combo-main { }
+.combo-sidebar { }
+
+.combo-builder {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 16px;
+}
+.combo-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-label { font-size: 12px; color: var(--text2); font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+.form-input, .form-select {
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg3);
+  color: var(--text);
+  font-size: 14px;
+  font-family: var(--font-body);
+  outline: none;
+  transition: border-color 0.2s;
+}
+.form-input:focus, .form-select:focus { border-color: var(--purple2); }
+.form-select option { background: var(--bg3); }
+
+.instruments-check {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 6px;
+}
+.inst-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg3);
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 13px;
+}
+.inst-check.selected {
+  border-color: var(--purple2);
+  background: rgba(124,92,191,0.12);
+  color: var(--purple2);
+}
+.inst-check input { display: none; }
+
+.btn-full {
+  width: 100%;
+  padding: 13px;
+  border-radius: 10px;
+  border: none;
+  background: var(--gold);
+  color: #1a1200;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 16px;
+}
+.btn-full:hover { background: var(--gold2); transform: translateY(-1px); }
+
+.match-result {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.match-header {
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.match-title { font-family: var(--font-display); font-size: 16px; font-weight: 700; }
+.match-count {
+  background: rgba(76,222,138,0.12);
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 10px;
+}
+.match-list { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.match-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--bg3);
+  border: 1px solid transparent;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+.match-item:hover { border-color: var(--border2); }
+.match-avatar {
+  width: 36px; height: 36px;
+  border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.match-info { flex: 1; }
+.match-name { font-size: 14px; font-weight: 600; }
+.match-inst { font-size: 12px; color: var(--text2); }
+.match-score {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+/* Combo resumen sidebar */
+.combo-summary {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px;
+  position: sticky;
+  top: 80px;
+}
+.sum-title { font-family: var(--font-display); font-size: 15px; font-weight: 700; margin-bottom: 16px; }
+.sum-event-info {
+  background: var(--bg3);
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 16px;
+}
+.sum-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+.sum-row:last-child { margin-bottom: 0; }
+.sum-row .label { color: var(--text2); }
+.sum-row .value { font-weight: 500; }
+.sum-members { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.sum-member {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  background: var(--bg3);
+  font-size: 13px;
+}
+.sum-member-av {
+  width: 28px; height: 28px;
+  border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 800;
+  font-family: var(--font-display);
+}
+.sum-member-info { flex: 1; }
+.sum-member-name { font-weight: 600; font-size: 13px; }
+.sum-member-inst { font-size: 11px; color: var(--text2); }
+.remove-btn {
+  background: none; border: none;
+  color: var(--text3);
+  cursor: pointer;
+  font-size: 16px;
+  transition: color 0.2s;
+  padding: 2px;
+}
+.remove-btn:hover { color: var(--red); }
+.notify-btn {
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  border: none;
+  background: rgba(62,207,178,0.15);
+  color: var(--teal);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: 1px solid rgba(62,207,178,0.25);
+}
+.notify-btn:hover { background: rgba(62,207,178,0.25); }
+
+/* ─── AGENDA VIEW ─── */
+#view-agenda { padding: 28px; }
+.agenda-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+}
+.month-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.month-header {
+  padding: 14px 16px;
+  background: var(--bg3);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.month-days { display: grid; grid-template-columns: repeat(7, 1fr); }
+.day-header { padding: 8px 0; text-align: center; font-size: 10px; color: var(--text3); font-weight: 600; }
+.day-cell {
+  padding: 6px 4px;
+  text-align: center;
+  font-size: 12px;
+  cursor: pointer;
+  border-radius: 6px;
+  margin: 1px;
+  transition: background 0.15s;
+}
+.day-cell:hover { background: var(--bg3); }
+.day-cell.empty { color: var(--text3); cursor: default; }
+.day-cell.booked { background: rgba(232,184,109,0.15); color: var(--gold); font-weight: 600; }
+.day-cell.free { color: var(--text2); }
+.day-cell.today { background: var(--purple); color: white; font-weight: 700; }
+
+/* ─── TOAST ─── */
+.toast {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  background: var(--card);
+  border: 1px solid var(--border2);
+  border-radius: 12px;
+  padding: 14px 20px;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transform: translateY(80px);
+  opacity: 0;
+  transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  z-index: 999;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast-icon { font-size: 18px; }
+
+/* ─── ANIMATIONS ─── */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.artist-card { animation: fadeInUp 0.4s ease both; }
+.artist-card:nth-child(1) { animation-delay: 0.05s; }
+.artist-card:nth-child(2) { animation-delay: 0.1s; }
+.artist-card:nth-child(3) { animation-delay: 0.15s; }
+.artist-card:nth-child(4) { animation-delay: 0.2s; }
+.artist-card:nth-child(5) { animation-delay: 0.25s; }
+.artist-card:nth-child(6) { animation-delay: 0.3s; }
+
+/* ─── MOBILE ─── */
+@media (max-width: 768px) {
+  .combo-layout { grid-template-columns: 1fr; }
+  .detail-grid { grid-template-columns: 1fr; }
+  .detail-hero { grid-template-columns: auto 1fr; }
+  .detail-stats { display: none; }
+  .agenda-grid { grid-template-columns: 1fr; }
+  .combo-form-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Art<span>Link</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showView('artistas')">Artistas</button>
+    <button class="nav-tab" onclick="showView('combo')">Armar combo</button>
+    <button class="nav-tab" onclick="showView('agenda')">Agenda</button>
+  </div>
+  <div class="nav-right">
+    <button class="btn-sm btn-ghost">+ Invitar artista</button>
+    <div class="avatar-nav" title="Admin">A</div>
+  </div>
+</nav>
+
+<!-- ═══════════════════ VIEW: ARTISTAS ═══════════════════ -->
+<div id="view-artistas" class="view active">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Directorio de artistas</div>
+      <div class="page-subtitle">6 artistas registrados · 4 disponibles ahora</div>
+    </div>
+    <button class="btn-sm btn-gold" onclick="showToast('✅','Artista añadido correctamente')">+ Añadir artista</button>
+  </div>
+  <div class="filters-bar">
+    <input class="search-input" placeholder="🔍  Buscar artista..." oninput="filterCards(this.value)">
+    <button class="filter-chip active" onclick="setFilter(this,'todos')">Todos</button>
+    <button class="filter-chip" onclick="setFilter(this,'disponible')">Disponibles</button>
+    <button class="filter-chip" onclick="setFilter(this,'guitarra')">Guitarra</button>
+    <button class="filter-chip" onclick="setFilter(this,'piano')">Piano</button>
+    <button class="filter-chip" onclick="setFilter(this,'viaja')">Viaja</button>
+  </div>
+  <div class="artists-grid" id="artists-grid"></div>
+</div>
+
+<!-- ═══════════════════ VIEW: DETAIL ═══════════════════ -->
+<div id="view-detail" class="view">
+  <button class="back-btn" onclick="showView('artistas')">← Volver al directorio</button>
+  <div id="detail-content"></div>
+</div>
+
+<!-- ═══════════════════ VIEW: COMBO ═══════════════════ -->
+<div id="view-combo" class="view">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Armar combo musical</div>
+      <div class="page-subtitle">Selecciona instrumentos y la app sugiere los mejores artistas disponibles</div>
+    </div>
+  </div>
+  <div class="combo-layout">
+    <div class="combo-main">
+      <div class="combo-builder">
+        <div style="font-family:var(--font-display);font-size:15px;font-weight:700;margin-bottom:16px;">Detalles del evento</div>
+        <div class="combo-form-row">
+          <div class="form-group">
+            <label class="form-label">Ciudad del evento</label>
+            <select class="form-select" id="city-select">
+              <option>Cali</option>
+              <option>Medellín</option>
+              <option>Bogotá</option>
+              <option>Barranquilla</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Tipo de evento</label>
+            <select class="form-select">
+              <option>Campaña empresarial</option>
+              <option>Concierto</option>
+              <option>Evento privado</option>
+              <option>Festival</option>
+            </select>
+          </div>
+        </div>
+        <div class="combo-form-row">
+          <div class="form-group">
+            <label class="form-label">Fecha</label>
+            <input type="date" class="form-input" value="2025-12-15">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Género musical</label>
+            <select class="form-select">
+              <option>Salsa</option>
+              <option>Vallenato</option>
+              <option>Rock</option>
+              <option>Jazz</option>
+              <option>Clásica</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Instrumentos necesarios</label>
+          <div class="instruments-check" id="inst-selector"></div>
+        </div>
+        <button class="btn-full" onclick="buscarCombos()">🎵 Buscar artistas disponibles</button>
+      </div>
+
+      <div class="match-result" id="match-result" style="display:none">
+        <div class="match-header">
+          <div class="match-title">Artistas sugeridos</div>
+          <div class="match-count" id="match-count">0 matches</div>
+        </div>
+        <div class="match-list" id="match-list"></div>
+      </div>
+    </div>
+
+    <div class="combo-sidebar">
+      <div class="combo-summary">
+        <div class="sum-title">Resumen del combo</div>
+        <div class="sum-event-info">
+          <div class="sum-row"><span class="label">Evento</span><span class="value">Campaña empresarial</span></div>
+          <div class="sum-row"><span class="label">Ciudad</span><span class="value" id="sum-city">Cali</span></div>
+          <div class="sum-row"><span class="label">Fecha</span><span class="value">15 Dic 2025</span></div>
+          <div class="sum-row"><span class="label">Estado</span><span class="value" style="color:var(--gold)">Armando combo</span></div>
+        </div>
+        <div style="font-size:12px;color:var(--text3);margin-bottom:8px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">Artistas seleccionados</div>
+        <div class="sum-members" id="sum-members">
+          <div style="font-size:13px;color:var(--text3);text-align:center;padding:12px;">Aún no has seleccionado artistas</div>
+        </div>
+        <button class="notify-btn" onclick="notificarCombo()">📲 Notificar a artistas</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ VIEW: AGENDA ═══════════════════ -->
+<div id="view-agenda" class="view">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Agenda general</div>
+      <div class="page-subtitle">Disponibilidad consolidada de todos los artistas</div>
+    </div>
+  </div>
+  <div style="padding:0 28px 32px">
+    <div class="agenda-grid" id="agenda-grid"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toast-icon"></span>
+  <span id="toast-msg"></span>
+</div>
+
+<script>
+/* ─── DATA ─── */
+const ARTISTS = [
+  {
+    id:1, name:'Carlos Mendoza', city:'Cali', available:true, travels:true,
+    avatarBg:'linear-gradient(135deg,#7c5cbf,#e8b86d)',
+    instruments:[{name:'Guitarra',pct:92},{name:'Bajo',pct:75},{name:'Ukulele',pct:60}],
+    music:[{type:'Salsa',pct:70},{type:'Rock',pct:30}],
+    readsSheet:true,
+    agenda:['12/05','12/08','12/15'],
+  },
+  {
+    id:2, name:'María Ospina', city:'Medellín', available:true, travels:true,
+    avatarBg:'linear-gradient(135deg,#3ecfb2,#7c5cbf)',
+    instruments:[{name:'Piano',pct:95},{name:'Sintetizador',pct:80}],
+    music:[{type:'Clásica',pct:60},{type:'Jazz',pct:40}],
+    readsSheet:true,
+    agenda:['12/10','12/20'],
+  },
+  {
+    id:3, name:'Jhon Pérez', city:'Cali', available:false, travels:false,
+    avatarBg:'linear-gradient(135deg,#e8b86d,#e85d5d)',
+    instruments:[{name:'Batería',pct:88},{name:'Percusión',pct:95}],
+    music:[{type:'Salsa',pct:80},{type:'Vallenato',pct:20}],
+    readsSheet:false,
+    agenda:['12/01','12/07','12/14','12/21'],
+  },
+  {
+    id:4, name:'Andrea Torres', city:'Bogotá', available:true, travels:true,
+    avatarBg:'linear-gradient(135deg,#e85d5d,#e8b86d)',
+    instruments:[{name:'Violín',pct:90},{name:'Viola',pct:70}],
+    music:[{type:'Clásica',pct:75},{type:'Jazz',pct:25}],
+    readsSheet:true,
+    agenda:['12/12','12/19'],
+  },
+  {
+    id:5, name:'Luis Ríos', city:'Cali', available:true, travels:false,
+    avatarBg:'linear-gradient(135deg,#3ecfb2,#185FA5)',
+    instruments:[{name:'Trompeta',pct:85},{name:'Trombón',pct:65}],
+    music:[{type:'Salsa',pct:90},{type:'Jazz',pct:10}],
+    readsSheet:true,
+    agenda:['12/06','12/13'],
+  },
+  {
+    id:6, name:'Sandra Vargas', city:'Barranquilla', available:false, travels:true,
+    avatarBg:'linear-gradient(135deg,#a07de0,#3ecfb2)',
+    instruments:[{name:'Voz',pct:97},{name:'Guitarra',pct:55}],
+    music:[{type:'Vallenato',pct:60},{type:'Cumbia',pct:40}],
+    readsSheet:false,
+    agenda:['12/03','12/10','12/17','12/24'],
+  },
+];
+
+const INSTRUMENTS_ALL = ['Guitarra','Piano','Batería','Bajo','Violín','Trompeta','Trombón','Voz','Percusión','Sintetizador'];
+const selectedCombo = [];
+let activeFilter = 'todos';
+
+/* ─── RENDER ARTISTS ─── */
+function renderArtists(list) {
+  const grid = document.getElementById('artists-grid');
+  grid.innerHTML = '';
+  list.forEach((a,i) => {
+    const inst = a.instruments.map((x,j) => `<span class="inst-tag${j===0?' primary':''}">${x.name} ${x.pct}%</span>`).join('');
+    const music = a.music.map(x => `<span class="music-type"><span class="music-dot"></span>${x.type}</span>`).join('');
+    const card = document.createElement('div');
+    card.className = 'artist-card';
+    card.dataset.city = a.city;
+    card.dataset.avail = a.available;
+    card.dataset.insts = a.instruments.map(x=>x.name.toLowerCase()).join(',');
+    card.dataset.travels = a.travels;
+    card.innerHTML = `
+      <div class="artist-card-top">
+        <div class="artist-avatar" style="background:${a.avatarBg}">${a.name[0]}</div>
+        <div>
+          <div class="artist-name">${a.name}</div>
+          <div class="artist-city">📍 ${a.city}</div>
+        </div>
+        <span class="avail-badge ${a.available?'avail-yes':'avail-no'}">${a.available?'Disponible':'Ocupado'}</span>
+      </div>
+      <div class="instruments-row">${inst}</div>
+      <div class="music-types">${music}</div>
+      <div class="card-footer">
+        <span class="partitura-badge">
+          <span class="dot" style="background:${a.readsSheet?'var(--green)':'var(--red)'}"></span>
+          Partitura: ${a.readsSheet?'Sí':'No'}
+        </span>
+        <span class="travels-badge" style="color:${a.travels?'var(--teal)':'var(--text3)'}">
+          ${a.travels?'✈️ Viaja':'🏠 Solo local'}
+        </span>
+      </div>`;
+    card.onclick = () => showDetail(a.id);
+    grid.appendChild(card);
+  });
+}
+
+/* ─── FILTER ─── */
+function setFilter(btn, filter) {
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  activeFilter = filter;
+  applyFilter();
+}
+function filterCards(q) { applyFilter(q); }
+function applyFilter(q='') {
+  let list = ARTISTS;
+  if(activeFilter === 'disponible') list = list.filter(a => a.available);
+  if(activeFilter === 'guitarra') list = list.filter(a => a.instruments.some(i => i.name === 'Guitarra'));
+  if(activeFilter === 'piano') list = list.filter(a => a.instruments.some(i => i.name === 'Piano'));
+  if(activeFilter === 'viaja') list = list.filter(a => a.travels);
+  if(q) list = list.filter(a => a.name.toLowerCase().includes(q.toLowerCase()) || a.city.toLowerCase().includes(q.toLowerCase()));
+  renderArtists(list);
+}
+
+/* ─── DETAIL ─── */
+function showDetail(id) {
+  const a = ARTISTS.find(x => x.id === id);
+  const skills = a.instruments.map(i => `
+    <div class="skill-row">
+      <span class="skill-name">${i.name}</span>
+      <div class="skill-bar-wrap"><div class="skill-bar" style="width:${i.pct}%"></div></div>
+      <span class="skill-pct">${i.pct}%</span>
+    </div>`).join('');
+
+  const agendaDays = a.agenda.map(d => `
+    <div class="agenda-item">
+      <span class="agenda-date">${d}</span>
+      <span class="agenda-event">Presentación confirmada</span>
+      <span class="agenda-status s-booked">Ocupado</span>
+    </div>`).join('');
+
+  document.getElementById('detail-content').innerHTML = `
+    <div class="detail-hero">
+      <div class="detail-avatar" style="background:${a.avatarBg}">${a.name[0]}</div>
+      <div>
+        <div class="detail-name">${a.name}</div>
+        <div class="detail-city">📍 ${a.city} · ${a.travels?'✈️ Disponible para viajar':'🏠 Solo local'} · Partitura: ${a.readsSheet?'✅ Sí':'❌ No'}</div>
+      </div>
+      <div class="detail-stats">
+        <div class="d-stat">
+          <div class="d-stat-val">${a.instruments.length}</div>
+          <div class="d-stat-label">Instrumentos</div>
+        </div>
+        <div class="d-stat">
+          <div class="d-stat-val">${a.instruments[0].pct}%</div>
+          <div class="d-stat-label">Dominio principal</div>
+        </div>
+        <div class="d-stat">
+          <div class="d-stat-val" style="color:${a.available?'var(--green)':'var(--red)'}">${a.available?'Libre':'Ocupado'}</div>
+          <div class="d-stat-label">Estado actual</div>
+        </div>
+      </div>
+    </div>
+    <div class="detail-grid">
+      <div class="detail-section">
+        <div class="detail-section-title">Dominio de instrumentos</div>
+        ${skills}
+      </div>
+      <div class="detail-section">
+        <div class="detail-section-title">Agenda (fechas ocupadas)</div>
+        <div class="agenda-list">
+          ${agendaDays || '<div style="color:var(--text3);font-size:13px">Sin fechas registradas</div>'}
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn-full" style="background:var(--purple2);color:white;flex:1" onclick="addToCombo(${a.id}); showView('combo')">➕ Añadir al combo</button>
+      <button class="btn-full" style="background:var(--bg3);color:var(--text);flex:1;border:1px solid var(--border)" onclick="showToast('📲','Notificación enviada a ${a.name}')">Notificar artista</button>
+    </div>`;
+  showView('detail');
+}
+
+/* ─── COMBO ─── */
+function renderInstSelector() {
+  const div = document.getElementById('inst-selector');
+  div.innerHTML = INSTRUMENTS_ALL.map(i => `
+    <label class="inst-check" id="ic-${i}">
+      <input type="checkbox" value="${i}" onchange="toggleInst('${i}',this.checked)">
+      ${i}
+    </label>`).join('');
+}
+
+function toggleInst(name, checked) {
+  const el = document.getElementById('ic-'+name);
+  el.classList.toggle('selected', checked);
+  document.getElementById('city-select').addEventListener('change', e => {
+    document.getElementById('sum-city').textContent = e.target.value;
+  });
+}
+
+function buscarCombos() {
+  const selected = [...document.querySelectorAll('#inst-selector input:checked')].map(x => x.value);
+  if(!selected.length) { showToast('⚠️','Selecciona al menos un instrumento'); return; }
+  const city = document.getElementById('city-select').value;
+
+  const matches = ARTISTS.filter(a => {
+    const hasInst = a.instruments.some(i => selected.includes(i.name));
+    const cityOk = a.city === city || a.travels;
+    return hasInst && a.available && cityOk;
+  }).map(a => {
+    const pct = a.instruments.filter(i => selected.includes(i.name)).reduce((s,i)=>s+i.pct,0);
+    return { ...a, score: Math.round(pct / selected.length) };
+  }).sort((a,b) => b.score - a.score);
+
+  const list = document.getElementById('match-list');
+  const result = document.getElementById('match-result');
+  document.getElementById('match-count').textContent = matches.length + ' matches';
+  result.style.display = 'block';
+
+  list.innerHTML = matches.length ? matches.map(a => `
+    <div class="match-item" onclick="addToCombo(${a.id})">
+      <div class="match-avatar" style="background:${a.avatarBg}">${a.name[0]}</div>
+      <div class="match-info">
+        <div class="match-name">${a.name}</div>
+        <div class="match-inst">${a.instruments.filter(i=>selected.includes(i.name)).map(i=>i.name).join(', ')} · ${a.city}</div>
+      </div>
+      <div class="match-score">${a.score}%</div>
+    </div>`).join('')
+    : '<div style="padding:20px;text-align:center;color:var(--text3);font-size:14px">No hay artistas disponibles con esos criterios</div>';
+}
+
+function addToCombo(id) {
+  const a = ARTISTS.find(x => x.id === id);
+  if(selectedCombo.find(x => x.id === id)) {
+    showToast('ℹ️', a.name + ' ya está en el combo'); return;
+  }
+  selectedCombo.push(a);
+  renderComboSummary();
+  showToast('✅', a.name + ' añadido al combo');
+}
+
+function removeFromCombo(id) {
+  const i = selectedCombo.findIndex(x => x.id === id);
+  if(i > -1) { const name = selectedCombo[i].name; selectedCombo.splice(i,1); renderComboSummary(); showToast('🗑️', name + ' removido del combo'); }
+}
+
+function renderComboSummary() {
+  const div = document.getElementById('sum-members');
+  div.innerHTML = selectedCombo.length ? selectedCombo.map(a => `
+    <div class="sum-member">
+      <div class="sum-member-av" style="background:${a.avatarBg}">${a.name[0]}</div>
+      <div class="sum-member-info">
+        <div class="sum-member-name">${a.name}</div>
+        <div class="sum-member-inst">${a.instruments[0].name} · ${a.city}</div>
+      </div>
+      <button class="remove-btn" onclick="removeFromCombo(${a.id})">×</button>
+    </div>`).join('')
+    : '<div style="font-size:13px;color:var(--text3);text-align:center;padding:12px;">Aún no has seleccionado artistas</div>';
+}
+
+function notificarCombo() {
+  if(!selectedCombo.length) { showToast('⚠️','Agrega artistas al combo primero'); return; }
+  showToast('📲', `Notificación enviada a ${selectedCombo.length} artistas`);
+}
+
+/* ─── AGENDA ─── */
+function renderAgenda() {
+  const grid = document.getElementById('agenda-grid');
+  const months = ['Noviembre 2025','Diciembre 2025','Enero 2026'];
+  const bookedDays = { 0: [5,8,15,22], 1: [1,3,7,10,14,17,19,21,24], 2: [6,12,13] };
+  const startDays = [6,1,4]; // Sat, Mon, Thu
+
+  grid.innerHTML = months.map((m,mi) => {
+    const days = [30,31,31][mi];
+    const start = startDays[mi];
+    const booked = bookedDays[mi];
+    const headers = ['D','L','M','M','J','V','S'].map(d => `<div class="day-header">${d}</div>`).join('');
+    let cells = Array(start).fill('<div class="day-cell empty"></div>').join('');
+    for(let d=1;d<=days;d++) {
+      const isBooked = booked.includes(d);
+      const isToday = mi===1 && d===11;
+      const cls = isToday?'today':isBooked?'booked':'free';
+      cells += `<div class="day-cell ${cls}" title="${isBooked?'Ocupado':''}">${d}</div>`;
+    }
+    const freeCount = days - booked.length;
+    return `
+      <div class="month-card">
+        <div class="month-header">
+          <span>${m}</span>
+          <span style="font-size:12px;color:var(--green);font-weight:500">${freeCount} días libres</span>
+        </div>
+        <div class="month-days">${headers}${cells}</div>
+      </div>`;
+  }).join('');
+}
+
+/* ─── NAVIGATION ─── */
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  const tabs = { artistas:0, combo:1, agenda:2, detail:-1 };
+  const idx = tabs[name];
+  if(idx >= 0) document.querySelectorAll('.nav-tab')[idx].classList.add('active');
+}
+
+/* ─── TOAST ─── */
+function showToast(icon, msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-icon').textContent = icon;
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+/* ─── INIT ─── */
+renderArtists(ARTISTS);
+renderInstSelector();
+renderAgenda();
+document.getElementById('city-select').addEventListener('change', e => {
+  document.getElementById('sum-city').textContent = e.target.value;
+});
+</script>
+</body>
+</html>
